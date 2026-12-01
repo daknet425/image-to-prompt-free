@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("pp_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PromptPic: Free Image to Prompt Generator for AI Prompts</title>
 <meta name="description" content="PromptPic: free image to prompt tool. Upload a picture and get a ready-to-use prompt for Midjourney, Stable Diffusion, DALL-E and Flux. Runs in your browser, no signup, images never leave your device.">
 <style>
@@ -90,7 +90,7 @@ footer{color:var(--mute);font-size:.85rem;margin-top:34px;text-align:center}
 footer a{color:var(--acc-hover)}
 h2.sec{font-size:1.3rem;margin:34px 0 12px;text-align:center}
 .check{color:var(--mute);font-size:.9rem}
-</style></head><body>
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:2px solid #6366f1;outline-offset:2px}</style></head><body>
 <header><div class="hwrap">
 <a class="logo" href="#top"><span class="mark">pp</span>PromptPic</a>
 <nav class="main">
@@ -101,7 +101,7 @@ h2.sec{font-size:1.3rem;margin:34px 0 12px;text-align:center}
 <input type="search" id="q" placeholder="Search..." aria-label="Search examples">
 <button class="iconbtn" id="fb" title="Send feedback">Feedback</button>
 <button class="iconbtn" id="theme" title="Switch theme">Theme</button>
-<select class="lang" id="lang" aria-label="Language"><option selected>English</option><option disabled>More languages coming soon</option></select>
+<select class="lang" id="lang" aria-label="Language"><option value="en" selected>English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option><option value="nl">Nederlands</option></select>
 </div></div></header>
 <main id="top">
 <p class="crumbs"><a href="#top">PromptPic</a> / <a href="#tool">Tools</a> / Image to Prompt</p>
@@ -161,6 +161,7 @@ h2.sec{font-size:1.3rem;margin:34px 0 12px;text-align:center}
 <div class="card" id="out">
 <label for="res">Your editable prompt</label>
 <textarea id="res" style="min-height:170px"></textarea>
+<p class="check" id="wc" aria-live="off"></p>
 <div class="row"><button class="primary" id="copy">Copy prompt</button><button class="ghost" id="download">Download .txt</button><span id="left"></span></div>
 </div>
 </section>
@@ -306,13 +307,20 @@ $('tbuild').onclick=()=>{const s=$('tsub').value.trim();if(!s){toast('Write a su
  $('tres').value=t;$('tout').style.display='block'};
 $('tcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('tres').value);$('tcopy').textContent='Copied'}catch{$('tres').select()}setTimeout(()=>$('tcopy').textContent='Copy prompt',1800)};
 // header controls
-$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'};
+$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('pp_theme',r.dataset.theme)}catch{}};
 $('burger').onclick=()=>{document.querySelector('header').classList.toggle('open')};
 document.querySelectorAll('nav.main a').forEach(a=>a.addEventListener('click',()=>document.querySelector('header').classList.remove('open')));
-$('lang').onchange=e=>{if(e.target.selectedIndex>0){e.target.selectedIndex=0;toast('Only English is available for now.')}};
 $('fb').onclick=()=>{$('fbd').showModal()};
 $('fbclose').onclick=()=>$('fbd').close();
 $('fbmail').onclick=e=>{const b=$('fbtext').value.trim();if(!b){e.preventDefault();toast('Write your note first');return}$('fbmail').href='mailto:dakrachid504@gmail.com?subject='+encodeURIComponent('PromptPic feedback')+'&body='+encodeURIComponent(b)};
 $('q').addEventListener('input',()=>{const q=$('q').value.trim().toLowerCase();document.querySelectorAll('#insp .icard').forEach(c=>{c.style.display=!q||c.textContent.toLowerCase().includes(q)?'block':'none'})});
 update();left();
-</script></body></html>
+</script><script>
+(function(){var r=document.getElementById('res'),w=document.getElementById('wc'),last=null;
+function u(){var v=r.value;if(v===last)return;last=v;var t=v.trim(),n=t?t.split(/\s+/).length:0;w.textContent=n+' words, '+v.length+' characters'}
+setInterval(u,400);r.addEventListener('input',u);
+addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){var a=document.getElementById('paneTxt').style.display==='none'?document.getElementById('go'):document.getElementById('tbuild');if(a&&!a.disabled){e.preventDefault();a.click()}}});
+})();
+</script>
+<script src="i18n.js"></script>
+</body></html>
