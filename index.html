@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Image to Prompt Generator - Turn Any Image Into an AI Prompt</title>
+<meta name="description" content="Free image to prompt tool. Upload a picture and get a ready-to-use prompt for Midjourney, Stable Diffusion, DALL-E and Flux. Runs in your browser, no signup, images never leave your device.">
+<style>
+:root{--bg:#0f1220;--card:#181c30;--ink:#eef0f8;--mute:#9aa1bd;--acc:#7c5cff}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:24px 16px 60px}h1{font-size:2rem;line-height:1.2;margin:.4em 0}
+p.sub{color:var(--mute)}.card{background:var(--card);border-radius:14px;padding:18px;margin:16px 0}
+#drop{border:2px dashed #3b4170;border-radius:12px;padding:36px 12px;text-align:center;cursor:pointer;color:var(--mute)}
+#drop.over{border-color:var(--acc)}#prev{max-width:100%;max-height:300px;border-radius:10px;display:none;margin:12px auto 0}
+button,select{font:inherit;border-radius:10px;border:0;padding:10px 16px}button{background:var(--acc);color:#fff;cursor:pointer}
+button:disabled{opacity:.5}select{max-width:100%;background:#252a48;color:var(--ink)}
+textarea{width:100%;min-height:110px;background:#10132a;color:var(--ink);border:1px solid #333a6a;border-radius:10px;padding:10px;font:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}#status{color:var(--mute);font-size:.9rem}
+.ad{min-height:90px;border:1px dashed #333a6a;border-radius:10px;color:#555c85;text-align:center;padding:30px 0;font-size:.8rem;display:none}
+h2{font-size:1.2rem}footer{color:var(--mute);font-size:.85rem;margin-top:30px}a{color:#a99bff}
+</style></head><body><main>
+<h1>Free Image to Prompt Generator</h1>
+<p class="sub">Upload any image and get an AI prompt you can paste into Midjourney, Stable Diffusion, DALL-E or Flux. No signup. Your image is processed inside your browser and is never uploaded.</p>
+<div class="card">
+<div id="drop" role="button" tabindex="0" aria-label="Choose an image">Click, drop or paste an image here<input id="file" type="file" accept="image/*" hidden></div>
+<img id="prev" alt="Your image">
+<div class="row"><select id="style">
+<option value="general">General prompt</option><option value="midjourney">Midjourney</option>
+<option value="sd">Stable Diffusion</option><option value="flux">Flux / DALL-E (natural)</option></select>
+<select id="quality" aria-label="Analysis quality"><option value="detailed">Detailed AI (larger download)</option><option value="quick">Quick AI (short caption)</option></select>
+<button id="go" disabled>Generate prompt</button><span id="status" role="status" aria-live="polite">Pick an image to start.</span></div>
+</div>
+<div class="card"><h2>Prompt controls</h2><label for="look">Creative direction (optional)</label><select id="look"><option value="">Keep the description neutral</option><option>Photographic</option><option>Watercolor illustration</option><option>3D render</option><option>Editorial illustration</option></select><p><label><input id="ratio" type="checkbox"> Match image aspect ratio (Midjourney only)</label></p><label for="notes">Your extra details (optional, not detected by AI)</label><textarea id="notes" maxlength="1200" placeholder="For example: warmer light, plain background" style="min-height:65px"></textarea></div>
+<div class="card" id="out" style="display:none"><label for="res">Your editable prompt</label><textarea id="res" style="min-height:190px"></textarea>
+<div class="row"><button id="copy">Copy prompt</button><button id="download">Download .txt</button><span id="left"></span></div></div>
+<p id="palette"></p><p class="sub">AI can miss details or invent them. Check the description before using it. Creative direction and extra details are your choices, not AI observations.</p><div style="display:none">
+<div class="ad" id="ad1">Ad space</div>
+</div><h2>How it works</h2>
+<p>Choose Detailed AI for a longer description using Florence-2, or Quick AI for a short caption. Both run on your device. The prompt controls add only the creative choices you select. The first run downloads a large AI model. Use Wi-Fi if your data is limited. Your browser may cache the files, but limited storage or private browsing can cause repeat downloads.</p>
+<h2>Free limits</h2><p>5 free prompts per UTC day in this browser. This test uses a browser-only counter, not an account.</p>
+<h2>FAQ</h2>
+<p><b>Is my image uploaded?</b> No. Everything runs locally in your browser.</p>
+<p><b>Which generators does it fit?</b> Midjourney, Stable Diffusion, DALL-E, Flux and similar.</p>
+<p><b>Why is the first run slow?</b> The model files must download before analysis. Your browser may cache them for later visits.</p>
+<footer>Prompts are a starting point; edit them to taste. <a href="privacy.html">Privacy</a></footer>
+</main>
+<script type="module">
+import {pipeline,env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+env.allowLocalModels=false;
+const $=id=>document.getElementById(id),LIMIT=5;
+let img=null,cap=null,busy=false,florence=null,processor=null,aspect='',colors=[];
+let sessionUse={};
+function usage(){try{return JSON.parse(localStorage.getItem('ip_use')||'{}')||{}}catch{return sessionUse}}
+function used(){const d=usage(),t=new Date().toISOString().slice(0,10);return d.d===t&&Number.isFinite(d.n)?Math.max(0,d.n):0}
+function bump(){sessionUse={d:new Date().toISOString().slice(0,10),n:used()+1};try{localStorage.setItem('ip_use',JSON.stringify(sessionUse))}catch{}}
+function left(){$('left').textContent=Math.max(0,LIMIT-used())+' free prompts left today'}
+function load(f){if(busy)return;if(!f||!f.type.startsWith('image/')){$('status').textContent='Choose an image file.';return}if(f.size>20*1024*1024){$('status').textContent='Choose an image smaller than 20 MB.';return}if(img)URL.revokeObjectURL(img);window._cap=null;$('out').style.display='none';img=URL.createObjectURL(f);$('prev').src=img;$('prev').onload=()=>{const im=$('prev');const gcd=(a,b)=>b?gcd(b,a%b):a;const g=gcd(im.naturalWidth,im.naturalHeight);aspect=(im.naturalWidth/g)+':'+(im.naturalHeight/g);const canvas=document.createElement('canvas');canvas.width=canvas.height=48;const ctx=canvas.getContext('2d');ctx.drawImage(im,0,0,48,48);const data=ctx.getImageData(0,0,48,48).data,bins={};for(let n=0;n<data.length;n+=4){const rgb=[0,1,2].map(k=>Math.min(255,Math.round(data[n+k]/32)*32));const hex='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');bins[hex]=(bins[hex]||0)+1}colors=Object.entries(bins).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);$('palette').textContent='Approximate palette: '+colors.join(' · ')};$('prev').style.display='block';$('go').disabled=false;$('status').textContent='Ready.'}
+$('drop').onclick=e=>{if(e.target!==$('file')&&!busy)$('file').click()};$('file').onchange=e=>load(e.target.files[0]);
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!busy)$('file').click()}};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');load(e.dataTransfer.files[0])};
+addEventListener('paste',e=>{const f=[...e.clipboardData.files][0];load(f)});
+function build(c,s){c=c.trim().replace(/[.\s]+$/,'');
+ const choices=[];if($('look').value)choices.push('Creative direction: '+$('look').value);if($('notes').value.trim())choices.push('Additional direction: '+$('notes').value.trim());
+ let text=c.charAt(0).toUpperCase()+c.slice(1)+'.';
+ if(choices.length)text+='\n\n'+choices.join('. ')+'.';
+ if(s==='midjourney'&&$('ratio').checked&&aspect)text+=' --ar '+aspect;
+ if(s==='sd')text+='\n\nSuggested negative prompt: blurry, low quality, unwanted artifacts';
+ return text}
+function update(){$('ratio').disabled=$('style').value!=='midjourney';if(window._cap)$('res').value=build(window._cap,$('style').value)}
+for(const id of ['style','look','notes','ratio'])$(id).addEventListener('input',update);
+$('download').onclick=()=>{const blob=new Blob([$('res').value],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='image-prompt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('go').onclick=async()=>{
+ if(used()>=LIMIT){$('status').textContent='Daily free limit reached. Come back tomorrow.';return}
+ busy=true;$('go').disabled=true;
+ try{let c;
+  if($('quality').value==='detailed'){
+   $('status').textContent='Loading detailed model. Large download, please wait...';
+   const {Florence2ForConditionalGeneration,AutoProcessor,RawImage}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
+   if(!florence||!processor){florence=await Florence2ForConditionalGeneration.from_pretrained('onnx-community/Florence-2-base-ft',{dtype:'uint8',device:'wasm'});processor=await AutoProcessor.from_pretrained('onnx-community/Florence-2-base-ft')}
+   $('status').textContent='Analyzing image in detail...';
+   let image=await RawImage.read(img);if(Math.max(image.width,image.height)>1024){const scale=1024/Math.max(image.width,image.height);image=await image.resize(Math.round(image.width*scale),Math.round(image.height*scale))}
+   const task='<MORE_DETAILED_CAPTION>',inputs=await processor(image,processor.construct_prompts(task));
+   const ids=await florence.generate({...inputs,max_new_tokens:150,num_beams:1});
+   const text=processor.batch_decode(ids,{skip_special_tokens:false})[0];
+   c=processor.post_process_generation(text,task,image.size)[task];
+  }else{
+   if(!cap){$('status').textContent='Loading quick model...';cap=await pipeline('image-to-text','Xenova/vit-gpt2-image-captioning',{dtype:'q8'})}
+   $('status').textContent='Analyzing image...';c=(await cap(img,{max_new_tokens:50}))[0].generated_text;
+  }
+  window._cap=c;$('res').value=build(c,$('style').value);$('out').style.display='block';bump();left();$('status').textContent='Done.'}
+ catch(e){$('status').textContent='Analysis failed. Try Quick AI, a smaller JPG/PNG, or a newer browser. '+e.message}
+ busy=false;$('go').disabled=false};
+$('style').onchange=()=>{if(window._cap)$('res').value=build(window._cap,$('style').value)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('res').value);$('copy').textContent='Copied'}catch{$('res').focus();$('res').select();$('copy').textContent='Select and copy manually'}setTimeout(()=>$('copy').textContent='Copy prompt',1800)};
+update();left();
+</script></body></html>
