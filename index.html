@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free Image to Prompt Generator - Turn Any Image Into an AI Prompt</title>
-<meta name="description" content="Free image to prompt tool. Upload a picture and get a ready-to-use prompt for Midjourney, Stable Diffusion, DALL-E and Flux. Runs in your browser, no signup, images never leave your device.">
+<title>PromptPic: Free Image to Prompt Generator for AI Prompts</title>
+<meta name="description" content="PromptPic: free image to prompt tool. Upload a picture and get a ready-to-use prompt for Midjourney, Stable Diffusion, DALL-E and Flux. Runs in your browser, no signup, images never leave your device.">
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--border:#334155;--acc:#6366f1;--ink:#e2e8f0;--mute:#94a3b8;--acc-hover:#818cf8;--field:#0b1220}
 [data-theme="light"]{--bg:#f1f5f9;--card:#ffffff;--border:#cbd5e1;--ink:#0f172a;--mute:#475569;--field:#f8fafc}
@@ -92,7 +92,7 @@ h2.sec{font-size:1.3rem;margin:34px 0 12px;text-align:center}
 .check{color:var(--mute);font-size:.9rem}
 </style></head><body>
 <header><div class="hwrap">
-<a class="logo" href="#top"><span class="mark">i2p</span>Image to Prompt</a>
+<a class="logo" href="#top"><span class="mark">pp</span>PromptPic</a>
 <nav class="main">
 <a href="#top">Home</a><a href="#inspiration">Inspiration</a><a href="#tutorials">Tutorials</a><a href="#tool">Tools</a><a href="#pricing">Pricing</a>
 </nav>
@@ -104,7 +104,7 @@ h2.sec{font-size:1.3rem;margin:34px 0 12px;text-align:center}
 <select class="lang" id="lang" aria-label="Language"><option selected>English</option><option disabled>More languages coming soon</option></select>
 </div></div></header>
 <main id="top">
-<p class="crumbs"><a href="#top">Home</a> / <a href="#tool">Tools</a> / Image to Prompt</p>
+<p class="crumbs"><a href="#top">PromptPic</a> / <a href="#tool">Tools</a> / Image to Prompt</p>
 <h1>Free Image to Prompt Generator</h1>
 <p class="sub">Upload any image and get an AI prompt you can paste into Midjourney, Stable Diffusion, DALL-E or Flux. No signup. Fast Cloud AI sends the image to Google for analysis; the Local AI options process it inside your browser and never upload it.</p>
 
@@ -205,7 +205,7 @@ h2.sec{font-size:1.3rem;margin:34px 0 12px;text-align:center}
 <h2 class="sec" id="pricing">Pricing</h2>
 <div class="card"><p style="text-align:center;margin:0">Free. 5 prompts per UTC day in this browser, using a browser-only counter, not an account. The first AI run downloads a large model file; use Wi-Fi if your data is limited.</p></div>
 
-<footer>Prompts are a starting point; edit them to taste. <a href="https://promptpic.xyz/privacy.html">Privacy</a></footer>
+<footer>PromptPic. Prompts are a starting point; edit them to taste. <a href="https://promptpic.xyz/privacy.html">Privacy</a></footer>
 </main>
 
 <dialog id="fbd"><h2 style="margin-top:0">Feedback</h2>
@@ -312,7 +312,7 @@ document.querySelectorAll('nav.main a').forEach(a=>a.addEventListener('click',()
 $('lang').onchange=e=>{if(e.target.selectedIndex>0){e.target.selectedIndex=0;toast('Only English is available for now.')}};
 $('fb').onclick=()=>{$('fbd').showModal()};
 $('fbclose').onclick=()=>$('fbd').close();
-$('fbmail').onclick=e=>{const b=$('fbtext').value.trim();if(!b){e.preventDefault();toast('Write your note first');return}$('fbmail').href='mailto:dakrachid504@gmail.com?subject='+encodeURIComponent('Image to Prompt feedback')+'&body='+encodeURIComponent(b)};
+$('fbmail').onclick=e=>{const b=$('fbtext').value.trim();if(!b){e.preventDefault();toast('Write your note first');return}$('fbmail').href='mailto:dakrachid504@gmail.com?subject='+encodeURIComponent('PromptPic feedback')+'&body='+encodeURIComponent(b)};
 $('q').addEventListener('input',()=>{const q=$('q').value.trim().toLowerCase();document.querySelectorAll('#insp .icard').forEach(c=>{c.style.display=!q||c.textContent.toLowerCase().includes(q)?'block':'none'})});
 update();left();
 </script></body></html>
