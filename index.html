@@ -128,7 +128,7 @@ h2.sec{font-size:1.3rem;margin:34px 0 12px;text-align:center}
 <p class="check">The image loads directly from its server. Some sites block this; if loading fails, download the image and upload it instead.</p>
 </div>
 <label for="quality">Analysis quality</label>
-<select id="quality"><option value="detailed">Detailed AI (larger download)</option><option value="quick">Quick AI (short caption)</option></select>
+<select id="quality"><option value="detailed">Detailed AI (longer text, about 260 MB first download)</option><option value="quick">Quick AI (short caption, about 230 MB first download)</option></select>
 <label for="look">Creative direction (optional)</label>
 <select id="look"><option value="">Keep the description neutral</option><option>Photographic</option><option>Watercolor illustration</option><option>3D render</option><option>Editorial illustration</option></select>
 <label class="check"><input id="ratio" type="checkbox"> Match image aspect ratio (Midjourney only)</label>
@@ -247,6 +247,8 @@ function build(c){c=c.trim().replace(/[.\s]+$/,'');
  else{if(choices.length)text+='\n\n'+choices.join('. ')+'.'}
  return text}
 function update(){$('ratio').disabled=fmt!=='midjourney';if(window._cap)$('res').value=build(window._cap)}
+function prog(p){if(p&&p.status==='progress'&&p.total){const mb=x=>Math.round(x/1048576);$('status').textContent='Downloading AI model: '+Math.round(p.progress)+'% ('+p.file.split('/').pop()+', '+mb(p.loaded)+' of '+mb(p.total)+' MB)'}}
+if(matchMedia('(max-width:700px)').matches)$('quality').value='quick';
 for(const id of ['look','notes','ratio'])$(id).addEventListener('input',update);
 $('download').onclick=()=>{const blob=new Blob([$('res').value],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='image-prompt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('go').onclick=async()=>{
@@ -256,7 +258,7 @@ $('go').onclick=async()=>{
   if($('quality').value==='detailed'){
    $('status').textContent='Loading detailed model. Large download, please wait...';
    const {Florence2ForConditionalGeneration,AutoProcessor,RawImage}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
-   if(!florence||!processor){florence=await Florence2ForConditionalGeneration.from_pretrained('onnx-community/Florence-2-base-ft',{dtype:'uint8',device:'wasm'});processor=await AutoProcessor.from_pretrained('onnx-community/Florence-2-base-ft')}
+   if(!florence||!processor){florence=await Florence2ForConditionalGeneration.from_pretrained('onnx-community/Florence-2-base-ft',{dtype:'uint8',device:'wasm',progress_callback:prog});processor=await AutoProcessor.from_pretrained('onnx-community/Florence-2-base-ft',{progress_callback:prog})}
    $('status').textContent='Analyzing image in detail...';
    let image=await RawImage.read(img);if(Math.max(image.width,image.height)>1024){const scale=1024/Math.max(image.width,image.height);image=await image.resize(Math.round(image.width*scale),Math.round(image.height*scale))}
    const task='<MORE_DETAILED_CAPTION>',inputs=await processor(image,processor.construct_prompts(task));
@@ -264,7 +266,7 @@ $('go').onclick=async()=>{
    const text=processor.batch_decode(ids,{skip_special_tokens:false})[0];
    c=processor.post_process_generation(text,task,image.size)[task];
   }else{
-   if(!cap){$('status').textContent='Loading quick model...';cap=await pipeline('image-to-text','Xenova/vit-gpt2-image-captioning',{dtype:'q8'})}
+   if(!cap){$('status').textContent='Loading quick model...';cap=await pipeline('image-to-text','Xenova/vit-gpt2-image-captioning',{dtype:'q8',progress_callback:prog})}
    $('status').textContent='Analyzing image...';c=(await cap(img,{max_new_tokens:50}))[0].generated_text;
   }
   window._cap=c;$('res').value=build(c);$('out').style.display='block';bump();left();$('status').textContent='Done.'}
