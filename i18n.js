@@ -145,13 +145,13 @@ function apply(l){
 function init(){
  // keep option values in English so generated prompts never change with the UI language
  document.querySelectorAll('select option:not([value])').forEach(function(o){o.setAttribute('value',o.textContent)});
- var saved='en';try{saved=localStorage.getItem('pp_lang')||'en'}catch(e){}
- if(LANGS.indexOf(saved)<0)saved='en';
+ var cur=document.documentElement.lang||'en';if(LANGS.indexOf(cur)<0)cur='en';
  var s=document.getElementById('lang');
- if(s)s.addEventListener('change',function(){var l=s.value;try{localStorage.setItem('pp_lang',l)}catch(e){}apply(l)});
+ var LIVE={en:1,es:1,fr:1,de:1};
+ if(s)s.addEventListener('change',function(){var l=s.value;if(LIVE[l]){location.href=(l==='en'?'/':'/'+l+'/')}else{apply(l)}});
  new MutationObserver(function(ms){if(lang==='en')return;ms.forEach(function(m){
   if(m.type==='characterData'&&m.target.nodeType===3)textNode(m.target);
   m.addedNodes&&m.addedNodes.forEach(function(n){if(n.nodeType===3)textNode(n);else if(n.nodeType===1)walk(n)})})}).observe(document.body,{childList:true,subtree:true,characterData:true});
- apply(saved)}
+ apply(cur)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
