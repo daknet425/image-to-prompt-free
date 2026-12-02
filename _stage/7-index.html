@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="es" data-theme="dark"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("pp_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script><link rel="canonical" href="https://promptpic.xyz/es/"><link rel="alternate" hreflang="en" href="https://promptpic.xyz/"><link rel="alternate" hreflang="es" href="https://promptpic.xyz/es/"><link rel="alternate" hreflang="fr" href="https://promptpic.xyz/fr/"><link rel="alternate" hreflang="de" href="https://promptpic.xyz/de/"><link rel="alternate" hreflang="x-default" href="https://promptpic.xyz/"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptPic: generador gratuito de prompts a partir de imágenes</title>
+<meta name="description" content="PromptPic: herramienta gratuita para convertir una imagen en prompt. Sube una imagen y obtén un prompt para Midjourney, Stable Diffusion, DALL-E y Flux. Sin registro. Con la IA local, la imagen se procesa en tu navegador; la IA en la nube la envía a Google Gemini para analizarla.">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--border:#334155;--acc:#6366f1;--ink:#e2e8f0;--mute:#94a3b8;--acc-hover:#818cf8;--field:#0b1220}
+[data-theme="light"]{--bg:#f1f5f9;--card:#ffffff;--border:#cbd5e1;--ink:#0f172a;--mute:#475569;--field:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink);transition:background .2s,color .2s}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--border)}
+.hwrap{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:nowrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo .mark{width:26px;height:26px;border-radius:8px;background:var(--acc);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem}
+nav.main{display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{color:var(--mute);text-decoration:none;padding:6px 8px;border-radius:8px;font-size:.92rem;white-space:nowrap}
+nav.main a:hover{color:var(--ink);background:var(--field)}
+.hright{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hright input[type=search]{background:var(--field);border:1px solid var(--border);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit;font-size:.88rem;width:130px;min-width:0}
+.hright{flex-shrink:1;min-width:0}
+.iconbtn{background:var(--field);border:1px solid var(--border);color:var(--ink);border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit;font-size:.88rem}
+.iconbtn:hover{border-color:var(--acc)}
+select.lang{background:var(--field);border:1px solid var(--border);color:var(--ink);border-radius:8px;padding:7px 8px;font:inherit;font-size:.88rem;width:104px}
+main{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+[id]{scroll-margin-top:150px}
+.crumbs{color:var(--mute);font-size:.85rem;text-align:center;margin:6px 0 2px}
+.crumbs a{color:var(--mute)}
+h1{font-size:1.9rem;line-height:1.2;margin:.3em 0;text-align:center}
+p.sub{color:var(--mute);text-align:center;max-width:640px;margin:0 auto 18px}
+.tabs{display:flex;gap:6px;justify-content:center;margin:14px 0 18px}
+.tabs button{background:var(--card);border:1px solid var(--border);color:var(--mute);padding:9px 18px;border-radius:10px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 16px}
+.card h2{font-size:1.1rem;margin:.1em 0 .6em}
+.subtabs{display:flex;gap:6px;margin-bottom:12px}
+.subtabs button{background:var(--field);border:1px solid var(--border);color:var(--mute);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:.9rem}
+.subtabs button.on{color:var(--ink);border-color:var(--acc);background:var(--card)}
+#drop{border:2px dashed var(--border);border-radius:12px;padding:34px 12px;text-align:center;cursor:pointer;color:var(--mute)}
+#drop.over{border-color:var(--acc)}
+.urlrow{display:flex;gap:8px}
+.urlrow input{flex:1;background:var(--field);border:1px solid var(--border);color:var(--ink);border-radius:8px;padding:9px 10px;font:inherit;font-size:.9rem}
+.prevbox{min-height:180px;border:1px dashed var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mute);text-align:center;padding:10px}
+#prev{max-width:100%;max-height:320px;border-radius:10px;display:none}
+#palette{color:var(--mute);font-size:.85rem;margin-top:8px;min-height:1em}
+.mcards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media(max-width:1000px){.mcards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.mcards{grid-template-columns:repeat(2,1fr)}}
+.mcard{background:var(--field);border:1px solid var(--border);border-radius:12px;padding:12px 10px;cursor:pointer;text-align:center}
+.mcard:hover{border-color:var(--acc)}
+.mcard.on{border-color:var(--acc);background:var(--card);box-shadow:0 0 0 1px var(--acc)}
+.mcard b{display:block;font-size:.9rem}
+.mcard span{color:var(--mute);font-size:.75rem}
+label{display:block;margin:10px 0 4px;font-size:.9rem;color:var(--mute)}
+select,textarea{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--border);border-radius:10px;padding:9px 10px;font:inherit}
+textarea{min-height:110px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button.primary{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;font:inherit;font-weight:600}
+button.primary:hover{background:var(--acc-hover)}
+button.primary:disabled{opacity:.5;cursor:default}
+button.ghost{background:var(--field);border:1px solid var(--border);color:var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer;font:inherit}
+#status{color:var(--mute);font-size:.9rem}
+#out{display:none}
+.insp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.insp{grid-template-columns:repeat(2,1fr)}}
+.icard{background:var(--field);border:1px solid var(--border);border-radius:12px;padding:12px}
+.icard b{display:block;font-size:.9rem;margin-bottom:4px}
+.icard p{color:var(--mute);font-size:.8rem;margin:0}
+.tuts a{display:block;color:var(--acc-hover);padding:6px 0;text-decoration:none}
+.tuts a:hover{text-decoration:underline}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:14px;padding:20px;max-width:420px;width:90%}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#burger{display:none}
+@media(max-width:1150px){
+.hwrap{flex-wrap:wrap;row-gap:6px}
+nav.main{order:3;width:100%;justify-content:center}
+}
+@media(max-width:700px){
+.hwrap{flex-wrap:nowrap}
+nav.main,.hright{display:none}
+#burger{display:inline-flex;margin-left:auto}
+header.open .hwrap{flex-wrap:wrap}
+header.open nav.main{display:flex;flex-direction:column;width:100%;order:3;align-items:stretch;padding:4px 0}
+header.open .hright{display:flex;flex-direction:column;width:100%;order:4;margin-left:0;align-items:stretch;padding-bottom:8px}
+header.open .hright input[type=search]{width:100%}
+header.open select.lang{width:100%}
+}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--acc);color:var(--ink);padding:10px 18px;border-radius:10px;display:none;z-index:20;font-size:.9rem}
+footer{color:var(--mute);font-size:.85rem;margin-top:34px;text-align:center}
+footer a{color:var(--acc-hover)}
+h2.sec{font-size:1.3rem;margin:34px 0 12px;text-align:center}
+.check{color:var(--mute);font-size:.9rem}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:2px solid #6366f1;outline-offset:2px}</style></head><body>
+<header><div class="hwrap">
+<a class="logo" href="#top"><span class="mark">pp</span>PromptPic</a>
+<nav class="main">
+<a href="#top">Inicio</a><a href="#inspiration">Inspiración</a><a href="#tutorials">Tutoriales</a><a href="#tool">Herramientas</a><a href="#pricing">Precios</a>
+</nav>
+<button class="iconbtn" id="burger" title="Menú" aria-label="Abrir menú">&#9776;</button>
+<div class="hright">
+<input type="search" id="q" placeholder="Buscar..." aria-label="Buscar ejemplos">
+<button class="iconbtn" id="fb" title="Enviar comentarios">Comentarios</button>
+<button class="iconbtn" id="theme" title="Cambiar tema">Tema</button>
+<select class="lang" id="lang" aria-label="Idioma"><option value="en">English</option><option value="es" selected>Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option><option value="nl">Nederlands</option></select>
+</div></div></header>
+<main id="top">
+<p class="crumbs"><a href="#top">PromptPic</a> / <a href="#tool">Herramientas</a> / Imagen a prompt</p>
+<h1>Generador gratuito de prompts a partir de imágenes</h1>
+<p class="sub">Sube cualquier imagen y obtén un prompt de IA que puedes pegar en Midjourney, Stable Diffusion, DALL-E o Flux. Sin registro. La IA rápida en la nube envía la imagen a Google para analizarla; las opciones de IA local la procesan en tu navegador y nunca la suben.</p>
+
+<div class="tabs" id="tool">
+<button id="tabImg" class="on">Imagen a prompt</button>
+<button id="tabTxt">Texto a prompt</button>
+</div>
+
+<section id="paneImg">
+<div class="grid2">
+<div class="card">
+<div class="subtabs">
+<button id="subUp" class="on">Subir</button>
+<button id="subUrl">URL de imagen</button>
+</div>
+<div id="paneUp">
+<div id="drop" role="button" tabindex="0" aria-label="Elegir una imagen">Haz clic, suelta o pega una imagen aquí<input id="file" type="file" accept="image/*" hidden></div>
+</div>
+<div id="paneUrl" style="display:none">
+<div class="urlrow"><input id="urlin" type="url" placeholder="https://example.com/photo.jpg" aria-label="URL de imagen"><button class="ghost" id="urlgo">Cargar</button></div>
+<p class="check">La imagen se carga directamente desde su servidor. Algunos sitios lo bloquean; si falla, descarga la imagen y súbela.</p>
+</div>
+<label for="quality">Calidad del análisis</label>
+<select id="quality"><option value="cloud" selected>IA rápida en la nube (instantánea, la imagen va a Google)</option><option value="detailed">IA local detallada (privada, texto más largo, unos 260 MB en la primera descarga)</option><option value="quick">IA local rápida (privada, descripción corta, unos 230 MB en la primera descarga)</option></select><p class="check" id="cloudnote">La IA rápida en la nube envía tu imagen a Google Gemini a través de nuestro relay para analizarla. La imagen no se guarda y no hace falta cuenta. Elige una opción de IA local para que la imagen no salga de tu dispositivo. <a href="https://promptpic.xyz/privacy.html">Privacidad</a></p>
+<label for="look">Dirección creativa (opcional)</label>
+<select id="look"><option value="">Mantener la descripción neutral</option><option>Fotográfico</option><option>Ilustración en acuarela</option><option>Render 3D</option><option>Ilustración editorial</option></select>
+<label class="check"><input id="ratio" type="checkbox"> Usar la proporción de la imagen (solo Midjourney)</label>
+<label for="notes">Tus detalles adicionales (opcional, no detectados por la IA)</label>
+<textarea id="notes" maxlength="1200" placeholder="Por ejemplo: luz más cálida, fondo liso" style="min-height:60px"></textarea>
+</div>
+<div class="card">
+<h2>Vista previa</h2>
+<div class="prevbox"><img id="prev" alt="Your image"><span id="prevmsg">La vista previa de tu imagen aparece aquí</span></div>
+<p id="palette"></p>
+</div>
+</div>
+
+<div class="card">
+<h2>Formato del prompt</h2>
+<div class="mcards" id="mcards">
+<div class="mcard on" data-fmt="general"><b>General</b><span>Un prompt claro</span></div>
+<div class="mcard" data-fmt="structured"><b>Estructurado</b><span>Secciones editables</span></div>
+<div class="mcard" data-fmt="design"><b>Diseño gráfico</b><span>Enfoque de diseño</span></div>
+<div class="mcard" data-fmt="json"><b>JSON</b><span>Legible por máquinas</span></div>
+<div class="mcard" data-fmt="flux"><b>Flux</b><span>Párrafo natural</span></div>
+<div class="mcard" data-fmt="midjourney"><b>Midjourney</b><span>Con parámetros</span></div>
+</div>
+<div class="row">
+<button class="primary" id="go" disabled>Generar prompt</button>
+<span id="status" role="status" aria-live="polite">Elige una imagen para empezar.</span>
+</div>
+</div>
+
+<div class="card" id="out">
+<label for="res">Tu prompt editable</label>
+<textarea id="res" style="min-height:170px"></textarea>
+<p class="check" id="wc" aria-live="off"></p>
+<div class="row"><button class="primary" id="copy">Copiar prompt</button><button class="ghost" id="download">Descargar .txt</button><span id="left"></span></div>
+</div>
+</section>
+
+<section id="paneTxt" style="display:none">
+<div class="card">
+<h2>Compositor de texto a prompt</h2>
+<p class="check">Este compositor crea un prompt con tus propias palabras usando plantillas fijas. No interviene ninguna IA y nada sale de tu navegador.</p>
+<label for="tsub">Sujeto</label>
+<input id="tsub" style="width:100%;background:var(--field);border:1px solid var(--border);color:var(--ink);border-radius:10px;padding:9px 10px;font:inherit" placeholder="Por ejemplo: un zorro leyendo un libro">
+<label for="tstyle">Estilo (opcional)</label>
+<select id="tstyle"><option value="">Sin estilo</option><option>Fotográfico</option><option>Ilustración en acuarela</option><option>Render 3D</option><option>Pixel art</option><option>Dibujo lineal</option></select>
+<label for="tmood">Ambiente (opcional)</label>
+<select id="tmood"><option value="">Sin ambiente</option><option>Tranquilo</option><option>Dramático</option><option>Juguetón</option><option>Misterioso</option></select>
+<label for="tdet">Detalles adicionales (opcional)</label>
+<textarea id="tdet" maxlength="600" placeholder="Por ejemplo: luz suave de mañana, fondo de bosque" style="min-height:60px"></textarea>
+<div class="row"><button class="primary" id="tbuild">Crear prompt</button></div>
+</div>
+<div class="card" id="tout" style="display:none">
+<label for="tres">Tu prompt</label>
+<textarea id="tres" style="min-height:120px"></textarea>
+<div class="row"><button class="primary" id="tcopy">Copiar prompt</button></div>
+</div>
+</section>
+
+<h2 class="sec" id="inspiration">Inspiración</h2>
+<div class="insp" id="insp">
+<div class="icard"><b>Retrato</b><p>Un marinero mayor y pensativo, piel curtida, luz suave de ventana, tonos azules apagados.</p></div>
+<div class="icard"><b>Paisaje</b><p>Un tranquilo lago de montaña al amanecer, niebla baja, pinos reflejados en el agua quieta.</p></div>
+<div class="icard"><b>Producto</b><p>Una taza de café de cerámica sobre una mesa de madera, vapor ascendente, poca profundidad de campo.</p></div>
+<div class="icard"><b>Personaje</b><p>Un pequeño robot jardinero regando plantas en un invernadero soleado, render 3D.</p></div>
+</div>
+
+<h2 class="sec" id="tutorials">Tutoriales</h2>
+<div class="card tuts">
+<a href="https://promptpic.xyz/image-to-prompt-for-midjourney/">Imagen a prompt para Midjourney</a>
+<a href="https://promptpic.xyz/image-to-prompt-for-stable-diffusion/">Imagen a prompt para Stable Diffusion</a>
+<a href="https://promptpic.xyz/ai-image-description/">Descripción de imágenes con IA</a>
+<a href="https://promptpic.xyz/private-image-to-prompt/">Imagen a prompt privado</a>
+<a href="https://promptpic.xyz/image-to-prompt-for-flux/">Image to Prompt for Flux</a>
+<a href="https://promptpic.xyz/image-to-prompt-for-dalle-chatgpt/">Image to Prompt for DALL-E and ChatGPT</a>
+<a href="https://promptpic.xyz/image-to-prompt-for-gemini/">Image to Prompt for Gemini</a>
+</div>
+
+<h2 class="sec" id="pricing">Precios</h2>
+<div class="card"><p style="text-align:center;margin:0">Gratis. 5 prompts por día UTC en este navegador, con un contador solo del navegador, sin cuenta. La primera ejecución de IA descarga un archivo de modelo grande; usa Wi-Fi si tus datos son limitados.</p></div>
+
+<footer>PromptPic. Los prompts son un punto de partida; edítalos a tu gusto. <a href="https://promptpic.xyz/privacy.html">Privacidad</a></footer>
+</main>
+
+<dialog id="fbd"><h2 style="margin-top:0">Comentarios</h2>
+<p class="check">Escribe tu nota y envíala con tu app de correo. No se envía nada automáticamente.</p>
+<textarea id="fbtext" style="min-height:100px" placeholder="¿Qué funcionó y qué no?"></textarea>
+<div class="row"><a id="fbmail" href="mailto:"><button class="primary">Abrir app de correo</button></a><button class="ghost" id="fbclose">Cerrar</button></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {pipeline,env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+env.allowLocalModels=false;
+const $=id=>document.getElementById(id),LIMIT=5;
+let img=null,cap=null,busy=false,florence=null,processor=null,aspect='',colors=[],fmt='general';
+let sessionUse={};
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2600)}
+function usage(){try{return JSON.parse(localStorage.getItem('ip_use')||'{}')||{}}catch{return sessionUse}}
+function used(){const d=usage(),t=new Date().toISOString().slice(0,10);return d.d===t&&Number.isFinite(d.n)?Math.max(0,d.n):0}
+function bump(){sessionUse={d:new Date().toISOString().slice(0,10),n:used()+1};try{localStorage.setItem('ip_use',JSON.stringify(sessionUse))}catch{}}
+function left(){$('left').textContent=Math.max(0,LIMIT-used())+' free prompts left today'}
+function load(f){if(busy)return;if(!f||!f.type.startsWith('image/')){$('status').textContent='Choose an image file.';return}if(f.size>20*1024*1024){$('status').textContent='Choose an image smaller than 20 MB.';return}setImg(URL.createObjectURL(f),f)}
+function setImg(u){if(img)URL.revokeObjectURL(img);window._cap=null;$('out').style.display='none';img=u;$('prev').src=img;$('prev').onload=()=>{const im=$('prev');const gcd=(a,b)=>b?gcd(b,a%b):a;const g=gcd(im.naturalWidth,im.naturalHeight);aspect=(im.naturalWidth/g)+':'+(im.naturalHeight/g);const canvas=document.createElement('canvas');canvas.width=canvas.height=48;const ctx=canvas.getContext('2d');try{ctx.drawImage(im,0,0,48,48);const data=ctx.getImageData(0,0,48,48).data,bins={};for(let n=0;n<data.length;n+=4){const rgb=[0,1,2].map(k=>Math.min(255,Math.round(data[n+k]/32)*32));const hex='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');bins[hex]=(bins[hex]||0)+1}colors=Object.entries(bins).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);$('palette').textContent='Approximate palette: '+colors.join(' · ')}catch{$('palette').textContent=''}};$('prev').style.display='block';$('prevmsg').style.display='none';$('go').disabled=false;$('status').textContent='Ready.';$('prev').onerror=()=>{$('prev').style.display='none';$('prevmsg').style.display='block';$('status').textContent='Could not load that image.'}}
+$('urlgo').onclick=()=>{const u=$('urlin').value.trim();if(!u)return;if(busy)return;$('status').textContent='Loading image from URL...';setImg(u)};
+$('drop').onclick=e=>{if(e.target!==$('file')&&!busy)$('file').click()};$('file').onchange=e=>load(e.target.files[0]);
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!busy)$('file').click()}};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');load(e.dataTransfer.files[0])};
+addEventListener('paste',e=>{const f=[...e.clipboardData.files][0];load(f)});
+$('mcards').addEventListener('click',e=>{const c=e.target.closest('.mcard');if(!c)return;document.querySelectorAll('.mcard').forEach(x=>x.classList.remove('on'));c.classList.add('on');fmt=c.dataset.fmt;$('ratio').disabled=fmt!=='midjourney';if(window._cap)$('res').value=build(window._cap)});
+function build(c){c=c.trim().replace(/[.\s]+$/,'');
+ const choices=[];if($('look').value)choices.push('Creative direction: '+$('look').value);if($('notes').value.trim())choices.push('Additional direction: '+$('notes').value.trim());
+ const base=c.charAt(0).toUpperCase()+c.slice(1)+'.';
+ if(fmt==='json')return JSON.stringify({description:c,palette:colors,aspect_ratio:aspect||null,direction:choices},null,2);
+ let text=base;
+ if(fmt==='structured'){text='Subject and scene: '+base;if(colors.length)text+='\nColors: '+colors.join(', ')+'.';if(choices.length)text+='\n'+choices.join('.\n')+'.'}
+ else if(fmt==='design'){text=base+'\n\nFramed as a graphic design brief: clean composition, clear focal point, balanced negative space.';if(choices.length)text+='\n'+choices.join('. ')+'.'}
+ else if(fmt==='midjourney'){if(choices.length)text+='\n\n'+choices.join('. ')+'.';if($('ratio').checked&&aspect)text+=' --ar '+aspect}
+ else{if(choices.length)text+='\n\n'+choices.join('. ')+'.'}
+ return text}
+function update(){$('ratio').disabled=fmt!=='midjourney';if(window._cap)$('res').value=build(window._cap)}
+const WORKER_URL='https://image-to-prompt-relay.daknet781992.workers.dev/';
+async function cloudCaption(){
+ const im=$('prev');
+ if(!im.naturalWidth)throw new Error('Image not loaded yet');
+ const max=1024,sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+ const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*sc));cv.height=Math.max(1,Math.round(im.naturalHeight*sc));
+ cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.85));
+ if(!blob)throw new Error('Could not read that image (try uploading the file instead of a URL)');
+ const buf=await blob.arrayBuffer();
+ if(buf.byteLength>4*1024*1024)throw new Error('Image too large for Cloud AI (max about 4 MB)');
+ let bin='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ const res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:btoa(bin),mime:'image/jpeg'})});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.error||'Cloud AI error '+res.status);
+ return data.prompt}
+function prog(p){if(p&&p.status==='progress'&&p.total){const mb=x=>Math.round(x/1048576);$('status').textContent='Downloading AI model: '+Math.round(p.progress)+'% ('+p.file.split('/').pop()+', '+mb(p.loaded)+' of '+mb(p.total)+' MB)'}}
+$('quality').addEventListener('change',()=>{$('cloudnote').style.display=$('quality').value==='cloud'?'block':'none'});
+$('cloudnote').style.display=$('quality').value==='cloud'?'block':'none';
+for(const id of ['look','notes','ratio'])$(id).addEventListener('input',update);
+$('download').onclick=()=>{const blob=new Blob([$('res').value],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='image-prompt.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('go').onclick=async()=>{
+ if(used()>=LIMIT){$('status').textContent='Daily free limit reached. Come back tomorrow.';return}
+ busy=true;$('go').disabled=true;
+ try{let c;
+  if($('quality').value==='cloud'){
+   $('status').textContent='Analyzing with Cloud AI...';
+   c=await cloudCaption();
+  }else if($('quality').value==='detailed'){
+   $('status').textContent='Loading detailed model. Large download, please wait...';
+   const {Florence2ForConditionalGeneration,AutoProcessor,RawImage}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
+   if(!florence||!processor){florence=await Florence2ForConditionalGeneration.from_pretrained('onnx-community/Florence-2-base-ft',{dtype:'uint8',device:'wasm',progress_callback:prog});processor=await AutoProcessor.from_pretrained('onnx-community/Florence-2-base-ft',{progress_callback:prog})}
+   $('status').textContent='Analyzing image in detail...';
+   let image=await RawImage.read(img);if(Math.max(image.width,image.height)>1024){const scale=1024/Math.max(image.width,image.height);image=await image.resize(Math.round(image.width*scale),Math.round(image.height*scale))}
+   const task='<MORE_DETAILED_CAPTION>',inputs=await processor(image,processor.construct_prompts(task));
+   const ids=await florence.generate({...inputs,max_new_tokens:150,num_beams:1});
+   const text=processor.batch_decode(ids,{skip_special_tokens:false})[0];
+   c=processor.post_process_generation(text,task,image.size)[task];
+  }else{
+   if(!cap){$('status').textContent='Loading quick model...';cap=await pipeline('image-to-text','Xenova/vit-gpt2-image-captioning',{dtype:'q8',progress_callback:prog})}
+   $('status').textContent='Analyzing image...';c=(await cap(img,{max_new_tokens:50}))[0].generated_text;
+  }
+  window._cap=c;$('res').value=build(c);$('out').style.display='block';bump();left();$('status').textContent='Done.'}
+ catch(e){$('status').textContent='Analysis failed. Try Quick AI, a smaller JPG/PNG, or a newer browser. '+e.message}
+ busy=false;$('go').disabled=false};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('res').value);$('copy').textContent='Copied'}catch{$('res').focus();$('res').select();$('copy').textContent='Select and copy manually'}setTimeout(()=>$('copy').textContent='Copy prompt',1800)};
+// tabs
+$('tabImg').onclick=()=>{$('tabImg').classList.add('on');$('tabTxt').classList.remove('on');$('paneImg').style.display='block';$('paneTxt').style.display='none'};
+$('tabTxt').onclick=()=>{$('tabTxt').classList.add('on');$('tabImg').classList.remove('on');$('paneTxt').style.display='block';$('paneImg').style.display='none'};
+$('subUp').onclick=()=>{$('subUp').classList.add('on');$('subUrl').classList.remove('on');$('paneUp').style.display='block';$('paneUrl').style.display='none'};
+$('subUrl').onclick=()=>{$('subUrl').classList.add('on');$('subUp').classList.remove('on');$('paneUrl').style.display='block';$('paneUp').style.display='none'};
+// text composer
+$('tbuild').onclick=()=>{const s=$('tsub').value.trim();if(!s){toast('Write a subject first');return}
+ let t=s.charAt(0).toUpperCase()+s.slice(1).replace(/[.\s]+$/,'')+'.';
+ const parts=[];if($('tstyle').value)parts.push('Style: '+$('tstyle').value);if($('tmood').value)parts.push('Mood: '+$('tmood').value);if($('tdet').value.trim())parts.push('Details: '+$('tdet').value.trim());
+ if(parts.length)t+='\n\n'+parts.join('. ')+'.';
+ $('tres').value=t;$('tout').style.display='block'};
+$('tcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('tres').value);$('tcopy').textContent='Copied'}catch{$('tres').select()}setTimeout(()=>$('tcopy').textContent='Copy prompt',1800)};
+// header controls
+$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('pp_theme',r.dataset.theme)}catch{}};
+$('burger').onclick=()=>{document.querySelector('header').classList.toggle('open')};
+document.querySelectorAll('nav.main a').forEach(a=>a.addEventListener('click',()=>document.querySelector('header').classList.remove('open')));
+$('fb').onclick=()=>{$('fbd').showModal()};
+$('fbclose').onclick=()=>$('fbd').close();
+$('fbmail').onclick=e=>{const b=$('fbtext').value.trim();if(!b){e.preventDefault();toast('Write your note first');return}$('fbmail').href='mailto:dakrachid504@gmail.com?subject='+encodeURIComponent('PromptPic feedback')+'&body='+encodeURIComponent(b)};
+$('q').addEventListener('input',()=>{const q=$('q').value.trim().toLowerCase();document.querySelectorAll('#insp .icard').forEach(c=>{c.style.display=!q||c.textContent.toLowerCase().includes(q)?'block':'none'})});
+update();left();
+</script><script>
+(function(){var r=document.getElementById('res'),w=document.getElementById('wc'),last=null;
+function u(){var v=r.value;if(v===last)return;last=v;var t=v.trim(),n=t?t.split(/\s+/).length:0;w.textContent=n+' words, '+v.length+' characters'}
+setInterval(u,400);r.addEventListener('input',u);
+addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){var a=document.getElementById('paneTxt').style.display==='none'?document.getElementById('go'):document.getElementById('tbuild');if(a&&!a.disabled){e.preventDefault();a.click()}}});
+})();
+</script>
+<script src="/i18n.js"></script>
+</body></html>
