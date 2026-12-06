@@ -1,6 +1,7 @@
 (function(){
 var LANGS=['en','es','fr','de','pt','it','nl'];
 var T={
+'No image handy? Try a sample:':['¿Sin imagen a mano? Prueba una de ejemplo:','Pas d\u2019image sous la main ? Essayez un exemple :','Kein Bild zur Hand? Probiere ein Beispiel:','Sem imagem à mão? Experimente um exemplo:','Nessuna immagine a portata di mano? Prova un esempio:','Geen afbeelding bij de hand? Probeer een voorbeeld:'],
 'Home':['Inicio','Accueil','Start','Início','Home','Home'],
 'Inspiration':['Inspiración','Inspiration','Inspiration','Inspiração','Ispirazione','Inspiratie'],
 'Tutorials':['Tutoriales','Tutoriels','Anleitungen','Tutoriais','Tutorial','Handleidingen'],
@@ -147,7 +148,7 @@ function init(){
  document.querySelectorAll('select option:not([value])').forEach(function(o){o.setAttribute('value',o.textContent)});
  var cur=document.documentElement.lang||'en';if(LANGS.indexOf(cur)<0)cur='en';
  var s=document.getElementById('lang');
- var LIVE={en:1,es:1,fr:1,de:1};
+ var LIVE={en:1,es:1,fr:1,de:1,pt:1,it:1,nl:1};
  if(s)s.addEventListener('change',function(){var l=s.value;if(LIVE[l]){location.href=(l==='en'?'/':'/'+l+'/')}else{apply(l)}});
  new MutationObserver(function(ms){if(lang==='en')return;ms.forEach(function(m){
   if(m.type==='characterData'&&m.target.nodeType===3)textNode(m.target);
