@@ -20,7 +20,7 @@ Privacy, stated on the site's own privacy page:
 
 - The default "Fast Cloud AI" mode sends the image through the site's Cloudflare relay to the Google Gemini API for analysis. Neither the relay nor the site stores the image. Google processes it under its own terms and, on the free tier, may review prompts and responses to improve its AI, so the site advises against Cloud AI for private or sensitive images.
 - The optional Local AI modes download a captioning model (roughly 234-260 MB on first use) and process the image inside the visitor's browser, so it is never uploaded.
-- No ads or analytics scripts are installed and no cookies are set.
+- No ads or analytics scripts are installed at the time of writing, and the site sets no cookies. The privacy page says it will be updated first if ads are added.
 
 PromptPic is an independent site and is not affiliated with any of the model vendors it writes prompts for.
 
