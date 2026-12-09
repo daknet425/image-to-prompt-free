@@ -1,0 +1,51 @@
+# PromptPic
+
+> PromptPic is a free, no-signup web tool that turns an image into a text prompt for AI image models: Midjourney, Stable Diffusion, DALL-E/ChatGPT, Flux, Gemini, Leonardo AI and Ideogram.
+
+Base URL: https://promptpic.xyz/
+
+What it does:
+
+- A visitor uploads an image or pastes an image URL and gets an editable prompt to copy or download as a .txt file.
+- Prompt formats: General, Structured, Graphic Design, JSON, Flux and Midjourney, plus a style, extra details and an aspect ratio.
+- A separate Text to Prompt composer builds a prompt from the visitor's own words using fixed templates. No AI is involved there and nothing leaves the browser.
+- The interface is available in English, Spanish, French, German, Portuguese, Italian and Dutch.
+
+Cost and limits:
+
+- Free, with no account, no paid plan and no public API.
+- 5 AI prompt generations per UTC day per browser. The counter is kept in the browser's local storage, not on a server.
+
+Privacy, stated on the site's own privacy page:
+
+- The default "Fast Cloud AI" mode sends the image through the site's Cloudflare relay to the Google Gemini API for analysis. Neither the relay nor the site stores the image. Google processes it under its own terms and, on the free tier, may review prompts and responses to improve its AI, so the site advises against Cloud AI for private or sensitive images.
+- The optional Local AI modes download a captioning model (roughly 234-260 MB on first use) and process the image inside the visitor's browser, so it is never uploaded.
+- No ads or analytics scripts are installed and no cookies are set.
+
+PromptPic is an independent site and is not affiliated with any of the model vendors it writes prompts for.
+
+## The tool
+
+- [Image to Prompt](https://promptpic.xyz/): the main tool, with the upload box, prompt formats, sample images, inspiration examples and FAQ.
+- [Text to Prompt](https://promptpic.xyz/#compose): the template-based composer on the same page. Unlimited and free, outside the daily AI limit.
+
+## Guides for each model
+
+- [Image to Prompt for Midjourney](https://promptpic.xyz/image-to-prompt-for-midjourney/): turning a reference image into an editable description, then choosing a creative direction and aspect ratio.
+- [Image to Prompt for Stable Diffusion](https://promptpic.xyz/image-to-prompt-for-stable-diffusion/): separating observed content from optional negative prompts and creative choices.
+- [Image to Prompt for Flux](https://promptpic.xyz/image-to-prompt-for-flux/): writing a natural-language description for Flux.
+- [Image to Prompt for DALL-E and ChatGPT](https://promptpic.xyz/image-to-prompt-for-dalle-chatgpt/): describing a picture in words to paste into DALL-E or ChatGPT.
+- [Image to Prompt for Gemini](https://promptpic.xyz/image-to-prompt-for-gemini/): writing a description to use in Gemini image generation.
+- [Image to Prompt for Leonardo AI](https://promptpic.xyz/image-to-prompt-for-leonardo-ai/): describing a picture as the starting point for a Leonardo prompt.
+- [Image to Prompt for Ideogram](https://promptpic.xyz/image-to-prompt-for-ideogram/): describing a picture, then adding the exact wording for any text in it.
+
+## How it works and privacy
+
+- [Private Image to Prompt](https://promptpic.xyz/private-image-to-prompt/): what stays on the device, why model files download, how the daily limit works, and what to try when local analysis is slow.
+- [AI Image Description](https://promptpic.xyz/ai-image-description/): turning a picture into an editable English caption, detailed versus quick captions, checking mistakes and exporting the text.
+- [Privacy](https://promptpic.xyz/privacy.html): cloud versus local processing, the relay, Google Gemini terms, the UTC daily counter and model downloads.
+
+## Languages
+
+- [Español](https://promptpic.xyz/es/), [Français](https://promptpic.xyz/fr/) and [Deutsch](https://promptpic.xyz/de/) are separate pages in those languages.
+- [Português](https://promptpic.xyz/pt/), [Italiano](https://promptpic.xyz/it/) and [Nederlands](https://promptpic.xyz/nl/) translate the English page in the browser.
