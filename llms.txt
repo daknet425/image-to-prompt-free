@@ -27,7 +27,8 @@ PromptPic is an independent site and is not affiliated with any of the model ven
 ## The tool
 
 - [Image to Prompt](https://promptpic.xyz/): the main tool, with the upload box, prompt formats, sample images, inspiration examples and FAQ.
-- [Text to Prompt](https://promptpic.xyz/#compose): the template-based composer on the same page. Unlimited and free, outside the daily AI limit.
+
+The same page has a Text to Prompt tab: a template-based composer that is unlimited and free, outside the daily AI limit.
 
 ## Guides for each model
 
